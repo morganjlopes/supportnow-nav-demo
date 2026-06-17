@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SupportNow — Navigation Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        /* ── Design tokens (self-contained) ─────────── */
+        :root {
+            --brand-primary: #188aec;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --border-light: #f3f4f6;
+            --bg-body: #f9fafb;
+            --bg-card: #ffffff;
+            --radius-xl: 16px;
+            --green: #059669;
+            --orange: #f97316;
+            --page-accent: var(--brand-primary);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 { font-family: 'DM Sans', sans-serif; }
+
+        /* ── Two-tier tabbed nav ────────────────────── */
+        .nav2 {
+            --nav-accent: var(--page-accent, var(--brand-primary));
+            position: relative;
+            z-index: 100;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .nav2-top {
+            background: color-mix(in srgb, var(--nav-accent) 6%, #eef0f3);
+            transition: background 0.25s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .nav2-top-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            height: 60px;
+        }
+
+        /* Every tab shares one height / padding / radius — only the
+           active tab gets the white background. */
+        .nav2-tab {
+            height: 50px;
+            padding: 0 16px;
+            background: transparent;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .nav2-tab.is-active {
+            background: #fff;
+            box-shadow: 0 -3px 10px rgba(17, 24, 39, 0.06);
+        }
+
+        .nav2-tab:hover:not(.is-active) { background: rgba(255, 255, 255, 0.6); }
+
+        .nav2-logo-tab { gap: 8px; }
+
+        .nav2-logo-mark { width: 32px; height: 24px; flex-shrink: 0; }
+
+        .nav2-logo-tab span {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .nav2-logo-tab span b { color: var(--brand-primary); font-weight: 700; }
+        .nav2-logo-tab span em { color: #0d52bf; font-style: normal; }
+
+        .nav2-feature-tabs { display: flex; gap: 10px; }
+
+        .nav2-feature-tab { font-size: 18px; }
+
+        .nav2-tab-label { font-size: 14px; font-weight: 600; white-space: nowrap; }
+
+        .nav2-feature-tab:not(.is-active) .nav2-tab-label { display: none; }
+
+        .nav2-feature-tab.is-active .nav2-tab-label {
+            margin-left: 8px;
+            animation: nav2-label-in 0.35s ease 0.1s backwards;
+        }
+
+        @keyframes nav2-label-in { from { opacity: 0; } to { opacity: 1; } }
+
+        .nav2-feature-tab.giving        { color: var(--green); }
+        .nav2-feature-tab.meals         { color: #0d5da8; }
+        .nav2-feature-tab.todos         { color: var(--orange); }
+        .nav2-feature-tab.communication { color: #8b5cf6; }
+
+        .nav2-top-actions {
+            margin-left: auto;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav2-top-actions a {
+            color: #1e3a5f;
+            font-size: 20px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav2-top-actions a:hover { color: var(--nav-accent); }
+
+        .nav2-top-actions .nav2-login {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14.5px;
+            font-weight: 600;
+        }
+
+        .nav2-top-actions .nav2-login i { font-size: 15px; }
+
+        .nav2-bottom {
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav2-bottom-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 36px;
+            height: 52px;
+        }
+
+        .nav2-links { display: flex; align-items: center; gap: 28px; }
+
+        .nav2-link {
+            color: #344563;
+            font-size: 15px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav2-link:hover { color: var(--nav-accent); }
+
+        .nav2-free {
+            display: inline-block;
+            background: color-mix(in srgb, var(--nav-accent) 14%, #fff);
+            color: var(--nav-accent);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 2px 8px;
+            border-radius: 50px;
+            margin-left: 5px;
+            vertical-align: 1px;
+        }
+
+        .nav2-cta {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--nav-accent);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 18px;
+            border-radius: 50px;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: filter 0.15s ease;
+        }
+
+        .nav2-cta i { font-size: 13px; }
+        .nav2-cta:hover { filter: brightness(0.92); }
+
+        /* ── Mobile nav ─────────────────────────────── */
+        .nav2-menu-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: #344563;
+            padding: 0;
+        }
+
+        .nav2-menu-toggle .fa-xmark { display: none; }
+        .nav2.menu-open .nav2-menu-toggle .fa-bars { display: none; }
+        .nav2.menu-open .nav2-menu-toggle .fa-xmark { display: inline; }
+
+        .nav2-mobile-only { display: none; }
+
+        @media (max-width: 860px) {
+            .nav2-logo-tab { padding: 0 14px; }
+            .nav2-logo-tab span { display: none; }
+            .nav2-feature-tab.is-active .nav2-tab-label { display: none; }
+            .nav2-top-actions { display: none; }
+
+            .nav2-menu-toggle { display: flex; }
+            .nav2-bottom-inner { gap: 12px; }
+            .nav2-links { display: none; }
+
+            .nav2.menu-open .nav2-links {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: #fff;
+                border-bottom: 1px solid var(--border-color);
+                box-shadow: 0 12px 24px rgba(17, 24, 39, 0.08);
+                padding: 6px 0;
+            }
+
+            .nav2.menu-open .nav2-links .nav2-link { padding: 12px 24px; }
+
+            .nav2.menu-open .nav2-links .nav2-mobile-only {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                border-top: 1px solid var(--border-light);
+                margin-top: 6px;
+            }
+        }
+
+        /* ── Representative page content ─────────────── */
+        .feature-hero {
+            background: linear-gradient(135deg,
+                color-mix(in srgb, var(--page-accent) 78%, #06243e) 0%,
+                var(--page-accent) 55%,
+                color-mix(in srgb, var(--page-accent) 68%, #fff) 100%);
+            color: #fff;
+            text-align: center;
+            padding: 72px 24px 88px;
+            transition: background 0.3s ease;
+        }
+
+        .feature-hero-inner { max-width: 720px; margin: 0 auto; }
+
+        .feature-hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50px;
+            padding: 6px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 22px;
+            backdrop-filter: blur(4px);
+        }
+
+        .feature-hero h1 {
+            font-size: 44px;
+            line-height: 1.12;
+            font-weight: 700;
+            margin: 0 0 18px;
+            letter-spacing: -1px;
+        }
+
+        .feature-hero p.lede {
+            font-size: 18px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.92);
+            margin: 0 auto 32px;
+            max-width: 600px;
+        }
+
+        .feature-hero-ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+        .btn-feature-primary, .btn-feature-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 13px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .btn-feature-primary {
+            background: #fff;
+            color: color-mix(in srgb, var(--page-accent) 85%, #000);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-feature-primary:hover { transform: translateY(-2px); }
+
+        .btn-feature-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-feature-secondary:hover { background: rgba(255, 255, 255, 0.25); }
+
+        .feature-section { max-width: 1120px; margin: 0 auto; padding: 56px 24px 80px; }
+
+        .feature-section-header { text-align: center; max-width: 560px; margin: 0 auto 40px; }
+        .feature-section-header h2 { font-size: 28px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.5px; }
+        .feature-section-header p { color: var(--text-secondary); font-size: 15.5px; margin: 0; }
+
+        .feature-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 28px;
+        }
+
+        .feature-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: color-mix(in srgb, var(--page-accent) 10%, #fff);
+            color: var(--page-accent);
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
+        .feature-card p { font-size: 14.5px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
+
+        /* fade the swapped content */
+        .swap-fade { animation: swap-in 0.3s ease; }
+        @keyframes swap-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        @media (max-width: 900px) {
+            .feature-hero h1 { font-size: 32px; }
+            .feature-cards { grid-template-columns: 1fr; }
+        }
+
+        /* ── Demo hint bar ──────────────────────────── */
+        .demo-hint {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #111827;
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            padding: 10px 12px 10px 18px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            z-index: 200;
+            max-width: calc(100vw - 32px);
+        }
+
+        .demo-hint i.lead { color: #fbbf24; }
+        .demo-hint b { font-weight: 600; }
+        .demo-hint span { color: rgba(255, 255, 255, 0.75); }
+
+        .demo-hint-close {
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            color: #fff;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-size: 13px;
+        }
+
+        .demo-hint-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+        @media (max-width: 600px) {
+            .demo-hint { font-size: 12px; gap: 8px; padding: 9px 9px 9px 14px; }
+            .demo-hint .hide-sm { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════════ Two-tier tabbed navigation ════════ -->
+<header class="nav2">
+    <div class="nav2-top">
+        <div class="nav2-top-inner">
+            <a class="nav2-tab nav2-logo-tab is-active" data-key="supportnow">
+                <svg class="nav2-logo-mark" viewBox="0 0 64 48" fill="none" stroke="#188aec" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="15" x2="19" y2="15"/>
+                    <line x1="1" y1="25" x2="13" y2="25"/>
+                    <line x1="5" y1="35" x2="15" y2="35"/>
+                    <path d="M34 43 C22 34 16 26 19 18 C21 12 29 11 34 17 C39 11 47 12 49 18 C52 26 46 34 34 43 Z"/>
+                </svg>
+                <span><b>support</b><em>now</em></span>
+            </a>
+            <div class="nav2-feature-tabs">
+                <a class="nav2-tab nav2-feature-tab giving" data-key="giving" title="Giving"><i class="fa-solid fa-hand-holding-dollar"></i><span class="nav2-tab-label">Giving</span></a>
+                <a class="nav2-tab nav2-feature-tab meals" data-key="meals" title="Meals"><i class="fa-solid fa-utensils"></i><span class="nav2-tab-label">Meals</span></a>
+                <a class="nav2-tab nav2-feature-tab todos" data-key="todos" title="To-Dos"><i class="fa-solid fa-list-check"></i><span class="nav2-tab-label">To-Dos</span></a>
+                <a class="nav2-tab nav2-feature-tab communication" data-key="communication" title="Communication"><i class="fa-solid fa-bullhorn"></i><span class="nav2-tab-label">Communication</span></a>
+            </div>
+            <div class="nav2-top-actions">
+                <a class="nav2-login"><i class="fa-solid fa-right-to-bracket"></i>Login</a>
+                <a title="Info"><i class="fa-solid fa-circle-info"></i></a>
+                <a title="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="nav2-bottom">
+        <div class="nav2-bottom-inner">
+            <button class="nav2-menu-toggle" aria-label="Toggle menu">
+                <i class="fa-solid fa-bars"></i>
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <nav class="nav2-links" id="nav2-links"></nav>
+            <a class="nav2-cta" id="nav2-cta"></a>
+        </div>
+    </div>
+</header>
+
+<!-- ════════ Representative section content ════════ -->
+<main id="demo-content"></main>
+
+<!-- ════════ Demo hint ════════ -->
+<div class="demo-hint" id="demo-hint">
+    <i class="fa-solid fa-arrow-pointer lead"></i>
+    <div><b>Nav demo</b> <span class="hide-sm">— click the tabs to switch sections · resize the window for mobile</span></div>
+    <button class="demo-hint-close" onclick="document.getElementById('demo-hint').remove()" aria-label="Dismiss">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+</div>
+
+<script>
+    /* Each tab is its own page in the real build; here we swap state in-place
+       so the team can click through every section without reloads. */
+    const SECTIONS = {
+        supportnow: {
+            accent: '#188aec',
+            cta: 'Start Now',
+            ctaIcon: 'fa-plus',
+            links: [
+                { label: 'All-in-One' }, { label: 'About' }, { label: 'Contact' },
+                { label: 'Resources' }, { label: 'Pricing' }
+            ],
+            eyebrow: { icon: 'fa-hand-holding-heart', text: 'All-in-One Support' },
+            title: 'When life gets hard, your people show up.',
+            lede: 'SupportNow brings meals, donations, gift cards, errands, and updates together in one place — so supporting someone you love is simple, organized, and ad-free.',
+            primary: { icon: 'fa-plus', text: 'Start a Campaign' },
+            secondary: 'Support Someone',
+            sectionTitle: 'Everything in one place',
+            sectionSub: 'Five ways to show up for a family — coordinated in a single hub.',
+            cards: [
+                { icon: 'fa-grip', title: 'All in one place', body: 'Meals, giving, to-dos, and updates live together so nothing falls through the cracks.' },
+                { icon: 'fa-heart', title: 'Ad-free, always', body: 'No ads and no hidden fees — more of every dollar goes to the people who need it.' },
+                { icon: 'fa-bolt', title: 'Set up in minutes', body: 'Create a hub, share one link, and let your community take it from there.' }
+            ]
+        },
+        giving: {
+            accent: '#059669',
+            cta: 'Start Fundraising',
+            ctaIcon: 'fa-hand-holding-dollar',
+            links: [
+                { label: 'Fundraise' }, { label: 'FAQ' }, { label: 'How It Works' },
+                { label: 'Pricing', free: true }
+            ],
+            eyebrow: { icon: 'fa-hand-holding-dollar', text: 'Giving on SupportNow' },
+            title: 'Fundraising that puts families first.',
+            lede: 'Raise money for medical bills, rent, and everyday needs — with no platform fees, so more of every dollar goes straight to the family.',
+            primary: { icon: 'fa-hand-holding-dollar', text: 'Start Fundraising' },
+            secondary: 'How It Works',
+            sectionTitle: 'Built for generosity',
+            sectionSub: 'Everything supporters need to give with confidence — and families need to receive it easily.',
+            cards: [
+                { icon: 'fa-building-columns', title: 'Direct to the family', body: "Funds deposit straight to the family's bank account — no waiting, no middleman." },
+                { icon: 'fa-percent', title: 'No platform fees', body: 'Free to start and free to run. Optional supporter tips keep SupportNow ad-free.' },
+                { icon: 'fa-arrows-rotate', title: 'Give once or monthly', body: 'Supporters can make a one-time gift or set up recurring support for the long road.' }
+            ]
+        },
+        meals: {
+            accent: '#0d5da8',
+            cta: 'Start a Meal Train',
+            ctaIcon: 'fa-utensils',
+            links: [
+                { label: 'Meal Train' }, { label: 'FAQ' }, { label: 'How It Works' },
+                { label: 'Pricing', free: true }
+            ],
+            eyebrow: { icon: 'fa-utensils', text: 'Meals on SupportNow' },
+            title: 'Meal trains, minus the spreadsheets.',
+            lede: "Schedule home-cooked dinners and deliveries so the family always knows what's coming — with dietary notes, drop-off instructions, and reminders.",
+            primary: { icon: 'fa-utensils', text: 'Start a Meal Train' },
+            secondary: 'How It Works',
+            sectionTitle: 'Dinner, handled',
+            sectionSub: 'Friends pick a night, the family picks up a fork. Everything in between is automatic.',
+            cards: [
+                { icon: 'fa-calendar-days', title: 'Pick-a-date calendar', body: 'Open slots show which nights need dinner — supporters claim one in a single click.' },
+                { icon: 'fa-carrot', title: 'Dietary notes built in', body: 'Allergies, preferences, and portions are front and center, so every meal lands right.' },
+                { icon: 'fa-bell', title: 'Friendly reminders', body: 'Automatic texts mean no one forgets their night — and no doubled-up lasagnas.' }
+            ]
+        },
+        todos: {
+            accent: '#f97316',
+            cta: 'Organize Volunteers',
+            ctaIcon: 'fa-list-check',
+            links: [
+                { label: 'Volunteer Signup' }, { label: 'FAQ' }, { label: 'How It Works' },
+                { label: 'Pricing', free: true }
+            ],
+            eyebrow: { icon: 'fa-list-check', text: 'To-Dos on SupportNow' },
+            title: 'Every errand, covered by someone who cares.',
+            lede: 'From school pickups to yard work, list what the family needs and let volunteers claim tasks in a couple of clicks.',
+            primary: { icon: 'fa-list-check', text: 'Organize Volunteers' },
+            secondary: 'How It Works',
+            sectionTitle: 'Many hands, light work',
+            sectionSub: 'Turn "let me know if you need anything" into real, scheduled help.',
+            cards: [
+                { icon: 'fa-clipboard-list', title: 'Post any task', body: 'Rides, lawn care, school pickups, pet sitting — list whatever would lighten the load.' },
+                { icon: 'fa-hand-point-up', title: 'One-click signup', body: 'Volunteers claim a task instantly and get the details, directions, and timing.' },
+                { icon: 'fa-circle-check', title: 'Nothing slips through', body: "See what's claimed, what's done, and what still needs a hand — all in one view." }
+            ]
+        },
+        communication: {
+            accent: '#8b5cf6',
+            cta: 'Start Sharing Updates',
+            ctaIcon: 'fa-bullhorn',
+            links: [
+                { label: 'Health Journal' }, { label: 'Updates' }, { label: 'FAQ' },
+                { label: 'How It Works' }, { label: 'Pricing', free: true }
+            ],
+            eyebrow: { icon: 'fa-bullhorn', text: 'Communication on SupportNow' },
+            title: "Share once. Everyone's in the loop.",
+            lede: 'Post health journal entries and updates in one place — so the family never has to repeat hard news, and no one is left wondering.',
+            primary: { icon: 'fa-bullhorn', text: 'Start Sharing Updates' },
+            secondary: 'How It Works',
+            sectionTitle: 'News that travels gently',
+            sectionSub: 'Keep everyone informed without reliving the conversation a dozen times.',
+            cards: [
+                { icon: 'fa-book-medical', title: 'Health journal', body: 'Share treatment milestones and recovery notes in one running journal everyone follows.' },
+                { icon: 'fa-bullhorn', title: 'Post once, reach everyone', body: 'Updates go out to every supporter at once — no group-text chaos, no repeating yourself.' },
+                { icon: 'fa-lock', title: 'Private by default', body: 'You control who can see, comment on, and share each update — down to the post.' }
+            ]
+        }
+    };
+
+    const nav = document.querySelector('.nav2');
+    const linksEl = document.getElementById('nav2-links');
+    const ctaEl = document.getElementById('nav2-cta');
+    const contentEl = document.getElementById('demo-content');
+
+    function activate(key) {
+        const s = SECTIONS[key];
+        if (!s) return;
+
+        document.body.style.setProperty('--page-accent', s.accent);
+
+        document.querySelectorAll('.nav2-tab').forEach(function (t) {
+            t.classList.toggle('is-active', t.dataset.key === key);
+        });
+
+        linksEl.innerHTML = s.links.map(function (l) {
+            return '<a class="nav2-link">' + l.label + (l.free ? '<span class="nav2-free">Free</span>' : '') + '</a>';
+        }).join('') + '<a class="nav2-link nav2-mobile-only"><i class="fa-solid fa-right-to-bracket"></i>Login</a>';
+
+        ctaEl.innerHTML = '<i class="fa-solid ' + s.ctaIcon + '"></i>' + s.cta;
+
+        contentEl.innerHTML =
+            '<section class="feature-hero swap-fade">' +
+                '<div class="feature-hero-inner">' +
+                    '<div class="feature-hero-eyebrow"><i class="fa-solid ' + s.eyebrow.icon + '"></i> ' + s.eyebrow.text + '</div>' +
+                    '<h1>' + s.title + '</h1>' +
+                    '<p class="lede">' + s.lede + '</p>' +
+                    '<div class="feature-hero-ctas">' +
+                        '<a class="btn-feature-primary"><i class="fa-solid ' + s.primary.icon + '"></i> ' + s.primary.text + '</a>' +
+                        '<a class="btn-feature-secondary">' + s.secondary + '</a>' +
+                    '</div>' +
+                '</div>' +
+            '</section>' +
+            '<section class="feature-section swap-fade">' +
+                '<div class="feature-section-header">' +
+                    '<h2>' + s.sectionTitle + '</h2>' +
+                    '<p>' + s.sectionSub + '</p>' +
+                '</div>' +
+                '<div class="feature-cards">' +
+                    s.cards.map(function (c) {
+                        return '<div class="feature-card">' +
+                            '<div class="feature-card-icon"><i class="fa-solid ' + c.icon + '"></i></div>' +
+                            '<h3>' + c.title + '</h3>' +
+                            '<p>' + c.body + '</p>' +
+                        '</div>';
+                    }).join('') +
+                '</div>' +
+            '</section>';
+
+        nav.classList.remove('menu-open');
+    }
+
+    document.querySelectorAll('.nav2-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () { activate(tab.dataset.key); });
+    });
+
+    document.querySelector('.nav2-menu-toggle').addEventListener('click', function () {
+        nav.classList.toggle('menu-open');
+    });
+
+    activate('supportnow');
+</script>
+
+</body>
+</html>
